@@ -38,8 +38,16 @@ test("search merges results per library and reports denied sites", async () => {
         "/sites/example.sharepoint.com:/sites/denied": json({ id: "site-2" }),
         "/sites/site-1/drives": json({ value: [{ id: "drive-1", name: "Documents", webUrl: SITE }] }),
         "/sites/site-2/drives": json({ error: { code: "accessDenied" } }, 403),
-        "/drives/drive-1/root/search(q='O''Brien')": json({
-          value: [{ id: "item-1", name: "a.docx", webUrl: `${SITE}/a.docx`, size: 10 }],
+        "/drives/drive-1/root/search(q='O''Brien')?$top=100&$select=": json({
+          value: [
+            {
+              id: "item-1",
+              name: "a.docx",
+              webUrl: `${SITE}/_layouts/15/Doc.aspx?sourcedoc=x`,
+              webDavUrl: `${SITE}/Shared Documents/a.docx`,
+              size: 10,
+            },
+          ],
         }),
       },
       calls,
@@ -55,7 +63,8 @@ test("search merges results per library and reports denied sites", async () => {
     driveName: "Documents",
     itemId: "item-1",
     name: "a.docx",
-    webUrl: `${SITE}/a.docx`,
+    webUrl: `${SITE}/_layouts/15/Doc.aspx?sourcedoc=x`,
+    fileUrl: `${SITE}/Shared Documents/a.docx`,
     isFolder: false,
     sizeBytes: 10,
     lastModified: undefined,

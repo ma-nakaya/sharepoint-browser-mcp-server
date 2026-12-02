@@ -4,6 +4,8 @@ const GRAPH_BASE = "https://graph.microsoft.com/v1.0";
 const ID_PATTERN = /^[A-Za-z0-9!_\-.]+$/u;
 export const DEFAULT_GRAPH_RESULTS = 20;
 export const MAX_GRAPH_RESULTS = 100;
+// webUrl of Office files is a Doc.aspx viewer link; webDavUrl is the direct file URL.
+const ITEM_SELECT = "$select=id,name,webUrl,webDavUrl,size,folder,lastModifiedDateTime,parentReference";
 
 export interface GraphDriveItem {
   readonly siteUrl: string;
@@ -12,6 +14,8 @@ export interface GraphDriveItem {
   readonly itemId: string;
   readonly name: string;
   readonly webUrl: string;
+  /** Direct file URL. Pass it as fileUrl to the Edge-based document tools. */
+  readonly fileUrl: string;
   readonly isFolder: boolean;
   readonly sizeBytes: number;
   readonly lastModified: string | undefined;
@@ -43,6 +47,7 @@ interface RawDriveItem {
   id?: string;
   name?: string;
   webUrl?: string;
+  webDavUrl?: string;
   size?: number;
   folder?: unknown;
   lastModifiedDateTime?: string;
@@ -52,7 +57,7 @@ interface RawDriveItem {
 /**
  * Read-only SharePoint access through Microsoft Graph, limited to the configured sites.
  * File contents are not downloaded here: SharePoint rejects downloads authorized by the
- * Azure CLI token, so callers read files with the Edge-based tools using the returned webUrl.
+ * Azure CLI token, so callers read files with the Edge-based tools using the returned fileUrl.
  */
 export class GraphSharePointService {
   private readonly siteIds = new Map<string, Promise<string>>();
@@ -76,7 +81,7 @@ export class GraphSharePointService {
       try {
         for (const drive of await this.listDrives(site)) {
           const body = await this.getJson<{ value?: RawDriveItem[] }>(
-            `/drives/${drive.driveId}/root/search(q='${q}')?$top=${MAX_GRAPH_RESULTS}`,
+            `/drives/${drive.driveId}/root/search(q='${q}')?$top=${MAX_GRAPH_RESULTS}&${ITEM_SELECT}`,
           );
           items.push(...(body.value ?? []).map((raw) => toItem(site, drive, raw)));
         }
@@ -104,7 +109,7 @@ export class GraphSharePointService {
     }
     const parent = itemId ? `items/${assertId(itemId, "itemId")}` : "root";
     const body = await this.getJson<{ value?: RawDriveItem[] }>(
-      `/drives/${driveId}/${parent}/children?$top=${clampLimit(limit)}`,
+      `/drives/${driveId}/${parent}/children?$top=${clampLimit(limit)}&${ITEM_SELECT}`,
     );
     return { siteUrl: site, kind: "children", items: (body.value ?? []).map((raw) => toItem(site, drive, raw)) };
   }
@@ -168,6 +173,7 @@ function toItem(siteUrl: string, drive: GraphDrive, raw: RawDriveItem): GraphDri
     itemId: raw.id ?? "",
     name: raw.name ?? "",
     webUrl: raw.webUrl ?? "",
+    fileUrl: raw.webDavUrl ?? raw.webUrl ?? "",
     isFolder: raw.folder !== undefined,
     sizeBytes: raw.size ?? 0,
     lastModified: raw.lastModifiedDateTime,

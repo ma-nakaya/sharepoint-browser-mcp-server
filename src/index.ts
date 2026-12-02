@@ -84,7 +84,7 @@ async function main(): Promise<void> {
         "For policies and regulations, search the exact title with the standard search tool first; fetch supports both SitePages and Lists/DispForm.aspx results.",
         "Use sharepoint_search to find content across configured sites before opening pages or extracting documents.",
         "For large PDF or Office files, inspect the document outline or search document nodes before fetching selected node text.",
-        "When the sharepoint_graph_* tools are available, prefer them for finding files and listing folders: they use Microsoft Graph and do not depend on the Edge session. Read file text with sharepoint_extract_document_text using the returned webUrl, and fall back to the other tools for sites they cannot read.",
+        "When the sharepoint_graph_* tools are available, prefer them for finding files and listing folders: they use Microsoft Graph and do not depend on the Edge session. Read file text with sharepoint_extract_document_text using the returned fileUrl, and fall back to the other tools for sites they cannot read.",
         "Never request or expose browser cookies, authorization headers, or tokens.",
       ].join(" "),
     },

@@ -29,7 +29,7 @@ export function registerGraphTools(
       description: [
         "Searches file names and contents in the document libraries of the configured SharePoint sites through Microsoft Graph.",
         "Does not use the Edge session. Sites that deny access are listed in errors; use the Edge-based tools for those.",
-        "To read a file's text, pass its webUrl as fileUrl to sharepoint_extract_document_text. Read-only.",
+        "To read a file's text, pass its fileUrl to sharepoint_extract_document_text. Read-only.",
       ].join(" "),
       inputSchema: {
         query: z.string().min(1).max(200).describe("Search text."),
@@ -48,7 +48,7 @@ export function registerGraphTools(
       description: [
         "Without driveId, lists the document libraries (drives) of a configured site.",
         "With driveId, lists the library root, or the folder given by itemId.",
-        "To read a file's text, pass its webUrl as fileUrl to sharepoint_extract_document_text. Read-only.",
+        "To read a file's text, pass its fileUrl to sharepoint_extract_document_text. Read-only.",
       ].join(" "),
       inputSchema: {
         siteUrl: z.string().url().describe("Configured SharePoint site URL."),

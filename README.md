@@ -234,7 +234,7 @@ PDF・DOCX・XLSX・PPTX を共通ノードへ変換し、短いプレビュー�
 
 - トークンはメモリにだけ保持し、期限の 5 分前に取り直します。ログやツールの結果には出しません。
 - 読めるのは、Azure CLI のトークンで Graph から見えるサイトだけです（Microsoft 365 グループに紐づくサイトなど）。読めないサイトは結果の `errors` に入るので、そのサイトは Edge 方式のツールを使います。
-- ファイル本文のダウンロードはしません。Azure CLI のトークンでのダウンロードは SharePoint に拒否されるため、本文は返された `webUrl` を `fileUrl` として `sharepoint_extract_document_text` などに渡して読みます。
+- ファイル本文のダウンロードはしません。Azure CLI のトークンでのダウンロードは SharePoint に拒否されるため、本文は返された `fileUrl` を `sharepoint_extract_document_text` などに渡して読みます。Office 文書の `webUrl` はブラウザで開くための `Doc.aspx` の URL なので、本文の取得には使えません。
 - サイト横断の検索 API（`/search/query`）は `Files.Read.All` などの権限が要るため使わず、ライブラリごとの検索（`/drives/{id}/root/search`）を順に呼びます。
 
 ## セキュリティと制約
