@@ -27,6 +27,8 @@ export interface AppConfig {
   readonly edgeMode: EdgeMode;
   readonly cdpPort: number;
   readonly edgeExecutablePath: string | undefined;
+  /** Azure CLI subscription (or tenant-level account) ID used to obtain Microsoft Graph tokens. Graph tools are enabled only when set. */
+  readonly graphAzSubscription: string | undefined;
 }
 
 export function loadConfig(
@@ -52,6 +54,7 @@ export function loadConfig(
   const edgeMode = parseEdgeMode(env.SHAREPOINT_EDGE_MODE);
   const cdpPort = parseCdpPort(env.SHAREPOINT_CDP_PORT);
   const edgeExecutablePath = env.SHAREPOINT_EDGE_EXECUTABLE_PATH?.trim() || undefined;
+  const graphAzSubscription = env.SHAREPOINT_GRAPH_AZ_SUBSCRIPTION?.trim() || undefined;
 
   return {
     siteUrl,
@@ -64,6 +67,7 @@ export function loadConfig(
     edgeMode,
     cdpPort,
     edgeExecutablePath,
+    graphAzSubscription,
   };
 }
 

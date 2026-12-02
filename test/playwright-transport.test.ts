@@ -20,6 +20,7 @@ const CONFIG: AppConfig = {
   edgeMode: "exclusive",
   cdpPort: 9229,
   edgeExecutablePath: undefined,
+  graphAzSubscription: undefined,
 };
 
 const LOGGER: Logger = {

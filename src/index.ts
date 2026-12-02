@@ -3,6 +3,8 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 
 import { EdgeSession } from "./browser/edge-session.js";
 import { loadConfig } from "./config.js";
+import { AzCliGraphTokenProvider } from "./graph/az-token-provider.js";
+import { GraphSharePointService } from "./graph/graph-service.js";
 import { StderrJsonLogger } from "./logger.js";
 import { AuthStatusService } from "./sharepoint/auth-status-service.js";
 import { KnowledgeRetrievalService } from "./sharepoint/knowledge-retrieval-service.js";
@@ -19,6 +21,7 @@ import { registerAuthStatusTool } from "./tools/auth-status-tool.js";
 import { registerKnowledgeRetrievalTools } from "./tools/knowledge-retrieval-tools.js";
 import { registerDocumentTool } from "./tools/document-tool.js";
 import { registerFileTools } from "./tools/file-tools.js";
+import { registerGraphTools } from "./tools/graph-tools.js";
 import { registerPageTool } from "./tools/page-tool.js";
 import { registerSearchTool } from "./tools/search-tool.js";
 
@@ -81,6 +84,7 @@ async function main(): Promise<void> {
         "For policies and regulations, search the exact title with the standard search tool first; fetch supports both SitePages and Lists/DispForm.aspx results.",
         "Use sharepoint_search to find content across configured sites before opening pages or extracting documents.",
         "For large PDF or Office files, inspect the document outline or search document nodes before fetching selected node text.",
+        "When the sharepoint_graph_* tools are available, prefer them for finding files and listing folders: they use Microsoft Graph and do not depend on the Edge session. Read file text with sharepoint_extract_document_text using the returned webUrl, and fall back to the other tools for sites they cannot read.",
         "Never request or expose browser cookies, authorization headers, or tokens.",
       ].join(" "),
     },
@@ -92,6 +96,15 @@ async function main(): Promise<void> {
   registerPageTool(server, readService);
   registerFileTools(server, fileService);
   registerDocumentTool(server, documentService);
+  if (config.graphAzSubscription) {
+    registerGraphTools(
+      server,
+      new GraphSharePointService(
+        config.siteUrls,
+        new AzCliGraphTokenProvider(config.graphAzSubscription),
+      ),
+    );
+  }
 
   let shuttingDown = false;
   const shutdown = async (signal: string): Promise<void> => {

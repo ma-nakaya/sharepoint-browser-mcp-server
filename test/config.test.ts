@@ -50,6 +50,7 @@ test("loads secure defaults", () => {
   assert.equal(config.edgeMode, "shared");
   assert.equal(config.cdpPort, 9229);
   assert.equal(config.edgeExecutablePath, undefined);
+  assert.equal(config.graphAzSubscription, undefined);
   assert.deepEqual(config.siteUrls, [
     "https://example.sharepoint.com/sites/genai",
   ]);
