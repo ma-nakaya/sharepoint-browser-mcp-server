@@ -130,6 +130,7 @@ npm run edge:stop
 | `SHAREPOINT_CDP_PORT` | `9229` | 共有 Edge のデバッグポート（127.0.0.1 のみ） |
 | `SHAREPOINT_EDGE_EXECUTABLE_PATH` | 自動検出 | Edge 実行ファイルのフルパス（自動検出できない環境向け） |
 | `SHAREPOINT_REQUEST_TIMEOUT_MS` | `15000` | リクエストのタイムアウト（ミリ秒） |
+| `SHAREPOINT_GRAPH_AZ_SUBSCRIPTION` | 空 | 設定すると `sharepoint_graph_*` ツールを有効にする。Azure CLI のサブスクリプション（またはテナント単位アカウント）の ID。az の既定アカウントは切り替えない |
 | `LOG_LEVEL` | `info` | ログレベル（`.env.example` 記載） |
 
 ## ツール一覧
@@ -226,6 +227,15 @@ PDF・DOCX・XLSX・PPTX を共通ノードへ変換し、短いプレビュー�
 ### `sharepoint_get_document_nodes`
 
 アウトラインまたは文書内検索で得たノード ID を最大 20 件指定し、その部分だけの本文を返します。合計本文は最大 100,000 文字です。前回結果の `sha256` を `expectedSha256` へ渡すと、探索中に文書が更新された場合は取得を拒否します。
+
+### `sharepoint_graph_search` / `sharepoint_graph_list_folder`
+
+`SHAREPOINT_GRAPH_AZ_SUBSCRIPTION` を設定したときだけ使えます。サインイン済みの Azure CLI から Microsoft Graph のトークンを取り（`az account get-access-token --resource-type ms-graph --subscription <ID>`）、Edge を使わずに、設定済みサイトのドキュメントライブラリをファイル名・本文で検索したり、ライブラリやフォルダの中身を一覧したりします。Edge のセッションが切れていても動きます。
+
+- トークンはメモリにだけ保持し、期限の 5 分前に取り直します。ログやツールの結果には出しません。
+- 読めるのは、Azure CLI のトークンで Graph から見えるサイトだけです（Microsoft 365 グループに紐づくサイトなど）。読めないサイトは結果の `errors` に入るので、そのサイトは Edge 方式のツールを使います。
+- ファイル本文のダウンロードはしません。Azure CLI のトークンでのダウンロードは SharePoint に拒否されるため、本文は返された `fileUrl` を `sharepoint_extract_document_text` などに渡して読みます。Office 文書の `webUrl` はブラウザで開くための `Doc.aspx` の URL なので、本文の取得には使えません。
+- サイト横断の検索 API（`/search/query`）は `Files.Read.All` などの権限が要るため使わず、ライブラリごとの検索（`/drives/{id}/root/search`）を順に呼びます。
 
 ## セキュリティと制約
 
